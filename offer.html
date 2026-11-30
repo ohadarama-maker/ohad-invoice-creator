@@ -1128,8 +1128,11 @@ if (!rows.length || rows.some(row => {
   const q = row.querySelector('.quantity').value;
   return !d || (d === 'Anders' && !row.querySelector('.custom-description').value.trim()) || !r || !q || !Number.isFinite(Number(r)) || !Number.isFinite(Number(q)) || Number(q) <= 0;
 })) { alert('Vul alle offerteregels volledig in.'); return; }
-const {data: authData, error: authError} = await supabaseClient.auth.getUser();
-if (authError || !authData.user) { window.location.replace('./login.html'); return; }
+const { data: { session }, error: authError } = await supabaseClient.auth.getSession();
+if (authError || !session?.access_token) {
+  window.location.replace('./login.html');
+  return;
+}
 if (createButton.disabled) return;
 
 createButton.disabled = true;
@@ -1176,7 +1179,8 @@ const description =
       {
         method: "POST",
         headers: {
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
+"Authorization": "Bearer " + session.access_token
         },
         body: JSON.stringify(data)
       }
