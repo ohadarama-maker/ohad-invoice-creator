@@ -6,7 +6,35 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <title>Ohad SoundTechnician - Invoice Creator</title>
+<style>
+  html { visibility: hidden; }
+</style>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const supabaseClient = window.supabase.createClient(
+  'https://cxqzcvqcqiegffdvdpct.supabase.co',
+  'sb_publishable_HDo7Z3-r53MKYUZZOigcfg_g3X0vTWX'
+);
+
+async function checkAuthentication() {
+  try {
+    const { data, error } = await supabaseClient.auth.getUser();
+
+    if (error || !data.user) {
+      window.location.replace('./login.html');
+      return false;
+    }
+
+    document.documentElement.style.visibility = 'visible';
+    return true;
+  } catch (error) {
+    window.location.replace('./login.html');
+    return false;
+  }
+}
+</script>
 <style>
 * {
   box-sizing: border-box;
@@ -1352,7 +1380,11 @@ function populateClientDropdown(clients) {
   });
 }
 
-loadClients();
+checkAuthentication().then(authenticated => {
+  if (authenticated) {
+    loadClients();
+  }
+});
 </script>
 
 </body>
