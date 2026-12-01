@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Business Management | Ohad SoundTechnician</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eaf0f5;color:#122c49;font:16px Arial,sans-serif}main{max-width:940px;margin:48px auto;padding:24px}header{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:24px;background:white;border-radius:14px;box-shadow:0 5px 24px #122c4910}header img{max-width:180px;max-height:85px;object-fit:contain}header p{margin:8px 0 0;color:#597086}h1{font-size:32px;margin:36px 0 8px}p{line-height:1.6}.apps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:24px}.app{background:white;border:1px solid #d5e0e9;border-radius:14px;padding:28px;display:flex;flex-direction:column;align-items:flex-start;box-shadow:0 5px 24px #122c4910}.app svg{width:42px;height:42px;color:#24618f}.app h2{font-size:22px;margin:22px 0 0}.app p{color:#597086;flex:1}.open,button{font:inherit;font-weight:bold;border-radius:8px;padding:13px 18px;cursor:pointer;text-decoration:none}.open{background:#122c49;color:white;width:100%;text-align:center;margin-top:12px}.open:hover{background:#24618f}button{background:white;color:#122c49;border:1px solid #bdcbd7}button:disabled{opacity:.6;cursor:wait}footer{text-align:center;color:#597086;font-size:13px;margin:36px 0}#status{text-align:center;padding:24px;color:#597086}#error{color:#a12727} [hidden]{display:none!important}@media(max-width:600px){main{margin:12px auto;padding:16px}.apps{grid-template-columns:1fr}header{padding:16px}header img{max-width:130px}h1{font-size:26px}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<p id="status" role="status">Checking your session…</p>
+<main id="dashboard" hidden>
+<header><div><img src="./Logo.png" alt="Ohad SoundTechnician"><p>Business Management</p></div><button id="logout" type="button">Log out</button></header>
+<h1>Welcome</h1><p>Select an application to get started.</p>
+<div class="apps">
+<section class="app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3l2 1 2-1 3 1 3-1 2 1 2-1v18l-2-1-2 1-3-1-3 1-2-1-2 1z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><h2>Invoice Creator</h2><p>Create and manage your invoices.</p><a class="open" href="./index.html">Open application</a></section>
+<section class="app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l5 5v13H6zM14 3v6h5M9 13h7M9 17h7"/></svg><h2>Price Offer Creator</h2><p>Create and send your quotations.</p><a class="open" href="./offer.html">Open application</a></section>
+</div><p id="error" role="alert"></p><footer>Ohad SoundTechnician</footer>
+</main>
+<script>
+const status = document.getElementById('status');
+const dashboard = document.getElementById('dashboard');
+const logout = document.getElementById('logout');
+let client;
+async function authenticate(){
+ dashboard.hidden=true; status.hidden=false;
+ try {
+  if(!client) client=window.supabase.createClient('https://cxqzcvqcqiegffdvdpct.supabase.co','sb_publishable_HDo7Z3-r53MKYUZZOigcfg_g3X0vTWX');
+  const {data,error}=await client.auth.getUser();
+  if(error||!data.user){location.replace('./login.html');return;}
+  status.hidden=true; dashboard.hidden=false;
+ } catch(e){status.textContent='Unable to check your session. Please refresh the page.';}
+}
+logout.addEventListener('click',async()=>{
+ logout.disabled=true;
+ const errorBox=document.getElementById('error');errorBox.textContent='';
+ try{
+  const {error}=await client.auth.signOut({scope:'local'});
+  if(error)throw error;
+  try{localStorage.removeItem('invoiceClients');}catch(e){}
+  location.replace('./login.html');
+ }catch(e){errorBox.textContent='Unable to log out. Please try again.';logout.disabled=false;}
+});
+window.addEventListener('pageshow',event=>{if(event.persisted)authenticate();});
+authenticate();
+</script>
+</body>
+</html>
