@@ -1398,13 +1398,7 @@ async function loadClients() {
     console.error("Could not load clients:", error);
   }
 }
-    populateClientDropdown(clients);
-
-  } catch (error) {
-    console.error("Could not load clients:", error);
-  }
-}
-
+  
 function populateClientDropdown(clients) {
 
   const select = document.getElementById("client");
