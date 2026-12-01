@@ -844,13 +844,21 @@ function clientChanged() {
     return;
   }
 
-  clientInfo.innerHTML = `
-    <strong>${client.Company || ""}</strong><br>
-    ${client["Contact Person"] || ""}<br>
-    ${client.Address || ""}<br>
-    ${client.Email || ""}<br>
-    ${client.Phone || ""}
-  `;
+ clientInfo.replaceChildren();
+
+const company = document.createElement("strong");
+company.textContent = client.Company || "";
+clientInfo.appendChild(company);
+
+[
+  client["Contact Person"],
+  client.Address,
+  client.Email,
+  client.Phone
+].forEach(value => {
+  clientInfo.appendChild(document.createElement("br"));
+  clientInfo.appendChild(document.createTextNode(value || ""));
+});
 
   clientInfo.style.display = "block";
 }
@@ -1296,11 +1304,7 @@ const newClient = {
 };
 
 clientData.push(newClient);
-// Update the browser cache
-localStorage.setItem(
-  "invoiceClients",
-  JSON.stringify(clientData)
-);
+
 // Add the new client to the dropdown
 const select = document.getElementById("client");
 const newClientOption = select.querySelector('option[value="new"]');
@@ -1350,11 +1354,6 @@ alert("Client toegevoegd.");
     const clients = await response.json();
 
     clientData = clients;
-
-    localStorage.setItem(
-      "invoiceClients",
-      JSON.stringify(clients)
-    );
 
     populateClientDropdown(clients);
 
