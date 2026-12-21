@@ -706,6 +706,15 @@ document.getElementById(&#x27;back&#x27;).onclick=()=&gt;parent.postMessage({typ
 
   <!-- INVOICE LINES -->
 
+  <datalist id="descriptionOptions">
+    <option value="Geluids-techniek"></option>
+    <option value="Reiskosten"></option>
+    <option value="Technical production"></option>
+    <option value="Apparatuur"></option>
+    <option value="Extra uren"></option>
+    <option value="Transport"></option>
+  </datalist>
+
   <div class="table-wrapper">
 
     <table class="invoice-table">
@@ -999,46 +1008,23 @@ function addLine() {
 }
 
 
-function descriptionChanged(select) {
-
-  const row = select.closest("tr");
-  const customInput = row.querySelector(".custom-description");
-  const unitSelect = row.querySelector(".unit");
-
+function descriptionChanged(input) {
+  const unitSelect = input.closest("tr").querySelector(".unit");
   const defaultUnits = {
     "Geluids-techniek": "Dag",
     "Technical production": "Dag",
     "Reiskosten": "KM",
     "Extra uren": "Uur"
   };
-
-  unitSelect.value = defaultUnits[select.value] || "";
-
-    customInput.style.display = select.value ? "block" : "none";
-  customInput.value = select.value === "Anders" ? "" : select.value;
-
-  if (select.value) {
-    customInput.focus();
-    customInput.setSelectionRange(customInput.value.length, customInput.value.length);
+  const value = input.value.trim();
+  const base = [...document.getElementById("descriptionOptions").options]
+    .map(option => option.value)
+    .find(option => value === option || value.startsWith(option + " ")) || "";
+  if (base !== (input.dataset.descriptionBase || "")) {
+    if (base || !value) unitSelect.value = defaultUnits[base] || "";
+    input.dataset.descriptionBase = base;
   }
-}
-
-function customDescriptionEntered(input) {
-
-  const text = input.value.trim();
-  if (!text) return;
-
-  const select =
-    input.parentElement.querySelector(".description");
-
-  const option = document.createElement("option");
-  option.value = text;
-  option.textContent = text;
-  option.selected = true;
-
-  select.appendChild(option);
-
-  input.style.display = "none";
+  if (!value) unitSelect.value = "";
 }
 
 function removeLine(button) {
@@ -1174,10 +1160,7 @@ const lines = [];
 
 document.querySelectorAll("#lines tr").forEach(row => {
 
-  const descriptionSelect = row.querySelector(".description");
-const customDescription = row.querySelector(".custom-description");
-
-const description = customDescription.value.trim();
+  const description = row.querySelector(".description").value.trim();
   const rate = Number(row.querySelector(".rate").value) || 0;
   const quantity = Number(row.querySelector(".quantity").value) || 0;
   const unit = row.querySelector(".unit").value;
