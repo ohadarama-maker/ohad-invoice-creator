@@ -1187,7 +1187,7 @@ document.querySelectorAll("#lines tr").forEach(row => {
   const descriptionSelect = row.querySelector(".description");
 const customDescription = row.querySelector(".custom-description");
 
-cconst description = customDescription.value.trim();
+const description = customDescription.value.trim();
   const rate = Number(row.querySelector(".rate").value) || 0;
   const quantity = Number(row.querySelector(".quantity").value) || 0;
   const unit = row.querySelector(".unit").value;
