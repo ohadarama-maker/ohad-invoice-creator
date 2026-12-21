@@ -937,7 +937,7 @@ function addLine() {
     type="text"
     placeholder="Eigen omschrijving..."
     style="display:none; margin-top:5px;"
-onchange="customDescriptionEntered(this)">
+>
 
 </td>
 
@@ -1024,12 +1024,12 @@ function descriptionChanged(select) {
 
   unitSelect.value = defaultUnits[select.value] || "";
 
-  if (select.value === "Anders") {
-    customInput.style.display = "block";
+    customInput.style.display = select.value ? "block" : "none";
+  customInput.value = select.value === "Anders" ? "" : select.value;
+
+  if (select.value) {
     customInput.focus();
-  } else {
-    customInput.style.display = "none";
-    customInput.value = "";
+    customInput.setSelectionRange(customInput.value.length, customInput.value.length);
   }
 }
 
@@ -1187,10 +1187,7 @@ document.querySelectorAll("#lines tr").forEach(row => {
   const descriptionSelect = row.querySelector(".description");
 const customDescription = row.querySelector(".custom-description");
 
-const description =
-  descriptionSelect.value === "Anders"
-    ? customDescription.value.trim()
-    : descriptionSelect.value.trim();
+cconst description = customDescription.value.trim();
   const rate = Number(row.querySelector(".rate").value) || 0;
   const quantity = Number(row.querySelector(".quantity").value) || 0;
   const unit = row.querySelector(".unit").value;
