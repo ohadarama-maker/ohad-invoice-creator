@@ -921,23 +921,13 @@ function addLine() {
 
   <td>
 
-  <select class="description" onchange="descriptionChanged(this)">
-    <option value="">Kies omschrijving...</option>
-    <option value="Geluids-techniek">Geluids-techniek</option>
-    <option value="Reiskosten">Reiskosten</option>
-    <option value="Technical production">Technical production</option>
-    <option value="Apparatuur">Apparatuur</option>
-    <option value="Extra uren">Extra uren</option>
-    <option value="Transport">Transport</option>
-    <option value="Anders">Anders...</option>
-  </select>
-
-  <input
-    class="custom-description"
-    type="text"
-    placeholder="Eigen omschrijving..."
-    style="display:none; margin-top:5px;"
->
+ <input
+  class="description"
+  type="text"
+  list="descriptionOptions"
+  placeholder="Kies omschrijving..."
+  oninput="descriptionChanged(this)"
+  autocomplete="off">
 
 </td>
 
